@@ -14,7 +14,7 @@ For a checkout that must never charge an empty cart, the missing interaction is 
 
 ```java
 @Test
-void rejectsEmptyCartBeforeCharging() {
+public void rejectsEmptyCartBeforeCharging() {
     var cart = Cart.empty();
 
     assertThatThrownBy(() -> checkout.submit(cart))

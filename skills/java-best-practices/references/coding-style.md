@@ -1,5 +1,10 @@
 # Coding style
 
+## Visibility
+
+- **Access modifiers.** Declare visibility explicitly. Use `public` for top-level types and externally called members. Prefer `private` for fields, helpers, internal constructors and nested implementation types. Avoid package-private access.
+- **Spring controllers.** Make controllers, injection constructors, endpoint methods and request/response types `public`. Keep internal mapping helpers `private`.
+
 ## Readability
 
 - **Naming.** Use English domain terms where the project allows it. Name methods after the action or decision they express. Follow the project formatter.
@@ -15,8 +20,8 @@
 - **Immutability.** Prefer records for value carriers. Defensively copy mutable inputs. A final reference alone does not protect a collection.
 
 ```java
-record ImportBatch(List<String> rows) {
-    ImportBatch {
+public record ImportBatch(List<String> rows) {
+    public ImportBatch {
         rows = List.copyOf(rows);
     }
 }

@@ -5,8 +5,8 @@
 Keep invariants in domain objects and use services to coordinate multiple objects or external calls. Introduce a value object when it prevents invalid states or confusion between similar values.
 
 ```java
-record Quantity(int value) {
-    Quantity {
+public record Quantity(int value) {
+    public Quantity {
         if (value < 1) {
             throw new IllegalArgumentException("Quantity must be positive");
         }
@@ -21,7 +21,6 @@ Use this shape only when the business rule requires positive quantities. A stock
 - **Dependency direction.** Keep services framework-independent. Never import infrastructure classes into services. Controllers and listeners call concrete services directly.
 - Define ports in `service.port` only for external capabilities the use case needs, even with a single implementation. Use domain and plain Java types.
 - Implement ports in infrastructure packages such as `client`, `cache` or `database`. Inject implementations through constructors and wire them outside the service. Prefer concrete classes elsewhere.
-- **Package visibility.** Prefer package-private implementation details. Expose only the contracts other packages need.
 
 ## Separate persistence ports from repositories
 
