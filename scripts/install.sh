@@ -3,15 +3,47 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 agent=both
-if [[ ${1:-} == --agent ]]; then
-    agent=${2:-}
-    [[ $# -ge 2 ]] && shift 2
-fi
+scope=
+project=.
+usage() {
+    echo "Usage: $0 [--local PATH | --global] [--agent codex|claude|both] [skill ...]"
+}
+while (( $# )); do
+    case "$1" in
+        --local)
+            [[ -z "$scope" && -n ${2:-} && $2 != --* ]] || { usage >&2; exit 1; }
+            scope=local
+            project=$2
+            shift 2 ;;
+        --global)
+            [[ -z "$scope" ]] || { usage >&2; exit 1; }
+            scope=global
+            shift ;;
+        --agent)
+            [[ $# -ge 2 ]] || { usage >&2; exit 1; }
+            agent=$2
+            shift 2 ;;
+        --help|-h) usage; exit 0 ;;
+        -*) usage >&2; exit 1 ;;
+        *) break ;;
+    esac
+done
 case "$agent" in
     both) agents=(codex claude) ;;
     codex|claude) agents=("$agent") ;;
-    *) echo "Usage: $0 [--agent codex|claude|both] [skill ...]" >&2; exit 1 ;;
+    *) usage >&2; exit 1 ;;
 esac
+
+if [[ "$scope" == global ]]; then
+    base=$HOME
+else
+    if ! base=$(git -C "$project" rev-parse --show-toplevel 2>/dev/null); then
+        echo "Expected a Git working tree. Use --local PATH to select a repository." >&2
+        exit 1
+    fi
+    exclude=$(git -C "$base" rev-parse --git-path info/exclude)
+    [[ "$exclude" == /* ]] || exclude="$base/$exclude"
+fi
 
 if (( $# == 0 )); then
     for folder in "$root"/skills/*; do
@@ -22,9 +54,12 @@ fi
 # Check every destination before creating any links.
 for phase in check install; do
     for client in "${agents[@]}"; do
-        destination="$HOME/.agents/skills"
-        if [[ "$client" == claude ]]; then
-            destination="$HOME/.claude/skills"
+        folder=.agents
+        [[ "$client" == claude ]] && folder=.claude
+        destination="$base/$folder/skills"
+        if [[ "$scope" != global && ( -L "$base/$folder" || -L "$destination" ) ]]; then
+            echo "Refusing to install through a symlinked project directory: $destination" >&2
+            exit 1
         fi
         for name in "$@"; do
             source_dir="$root/skills/$name"
@@ -40,14 +75,19 @@ for phase in check install; do
                 fi
             fi
             target="$destination/$name"
-            if [[ -L "$target" && "$target" -ef "$source_dir" ]]; then
-                continue
-            fi
-            if [[ -e "$target" || -L "$target" ]]; then
+            if [[ ( -e "$target" || -L "$target" ) && ! ( -L "$target" && "$target" -ef "$source_dir" ) ]]; then
                 echo "Existing destination preserved: $target" >&2
                 exit 1
             fi
             if [[ "$phase" == install ]]; then
+                if [[ "$scope" != global ]]; then
+                    pattern="/$folder/skills/$name"
+                    if ! grep -Fxq "$pattern" "$exclude" 2>/dev/null; then
+                        mkdir -p "$(dirname "$exclude")"
+                        printf '\n%s\n' "$pattern" >> "$exclude"
+                    fi
+                fi
+                [[ -L "$target" ]] && continue
                 mkdir -p "$destination"
                 ln -sn "$source_dir" "$target"
                 echo "Installed $name for $client"

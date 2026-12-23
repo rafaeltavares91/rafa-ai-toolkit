@@ -10,18 +10,22 @@ Reusable engineering preferences for Codex and Claude Code. Review the [Java sty
 
 ## Install
 
-Run one of these commands from the repository root with Bash. The default installs all skills for both agents. Pass skill names to install a subset.
+By default, the installer links all skills for both agents into the **current Git repository**, even from a subdirectory. From the target project, run the installer by path, for example `~/Documents/Repos/skills/scripts/install.sh`.
+
+From this checkout, select another repository with `--local`. Put options before skill names.
 
 ```bash
-./scripts/install.sh
-./scripts/install.sh --agent codex
-./scripts/install.sh --agent claude
-./scripts/install.sh --agent both refine-skill
+./scripts/install.sh --local ../my-project
+./scripts/install.sh --local ../my-project java-best-practices java-testing-guidelines
+./scripts/install.sh --local ../my-project --agent claude refine-skill
+./scripts/install.sh --global --agent codex
 ```
 
-The installer links this checkout into [Codex](https://developers.openai.com/codex/skills/) at `~/.agents/skills/` and [Claude Code](https://code.claude.com/docs/en/skills) at `~/.claude/skills/`. It preserves existing destinations and skips matching links. Keep the checkout in place. Local edits affect linked installations even before commit. Start a fresh session to check discovery.
+Local links live in `.agents/skills/` for [Codex](https://developers.openai.com/codex/skills/) and `.claude/skills/` for [Claude Code](https://code.claude.com/docs/en/skills). The installer adds only their exact paths to Git's local `info/exclude` to keep personal links out of commits. Shared `.gitignore` files stay unchanged.
 
-To uninstall, inspect the link with `ls -l ~/.claude/skills/refine-skill`. If it points to this checkout, run `unlink ~/.claude/skills/refine-skill`. Substitute the appropriate agent directory and skill name.
+Only `--global` installs under your home directory. Existing global installations remain active. Keep this checkout in place since edits affect linked installations immediately. Start a fresh session to check discovery.
+
+To uninstall, inspect the link from the target repository with `ls -l .claude/skills/refine-skill`. If it points to this checkout, run `unlink .claude/skills/refine-skill` and remove the matching rule from the file printed by `git rev-parse --git-path info/exclude`. Adjust the path for the agent and skill.
 
 ## Validate
 

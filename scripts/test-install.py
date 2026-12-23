@@ -13,13 +13,17 @@ class InstallTest(unittest.TestCase):
         home = TemporaryDirectory()
         self.addCleanup(home.cleanup)
         self.home = Path(home.name)
-        self.claude = self.home / ".claude/skills"
-        self.destination = self.home / ".agents/skills"
+        self.repo = self.home / "sample project"
+        self.cwd = self.repo / "src"
+        self.cwd.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", self.repo], check=True)
+        self.claude = self.repo / ".claude/skills"
+        self.destination = self.repo / ".agents/skills"
 
     def install(self, *names, success=True):
         result = subprocess.run(
             [ROOT / "scripts/install.sh", *names],
-            cwd=self.home,
+            cwd=self.cwd,
             env=dict(os.environ, HOME=str(self.home)),
             capture_output=True,
             text=True,
@@ -44,6 +48,44 @@ class InstallTest(unittest.TestCase):
                     skill.parent / "references/workflow.md"))
             else:
                 self.assertTrue((claude / "SKILL.md").samefile(skill))
+
+    def test_local_from_outside_repository(self):
+        self.cwd = self.home
+        args = ("--local", self.repo.name, "--agent", "claude", "refine-skill")
+        self.install(*args)
+        exclude = self.repo / ".git/info/exclude"
+        before = exclude.read_text()
+        self.install(*args)
+        self.assertEqual(before, exclude.read_text())
+        self.assertTrue((self.claude / "refine-skill").is_symlink())
+        self.assertFalse(self.destination.exists())
+        self.assertFalse((self.home / ".claude").exists())
+        (self.claude / "other").touch()
+        status = subprocess.check_output(
+            ["git", "status", "--porcelain", "-uall"], cwd=self.repo, text=True)
+        self.assertEqual(status.strip(), "?? .claude/skills/other")
+
+    def test_global_requires_explicit_flag(self):
+        self.cwd = self.home
+        self.install(success=False)
+        self.assertFalse((self.home / ".agents").exists())
+        self.install("--global", "refine-skill")
+        for folder in (".agents", ".claude"):
+            self.assertTrue((self.home / folder / "skills/refine-skill").is_symlink())
+            self.assertFalse((self.repo / folder).exists())
+
+    def test_invalid_scope(self):
+        for args in [("--local",), ("--local", "missing"), ("--local", ".", "--global"),
+                     ("--global", "--local", "."), ("--local", "")]:
+            self.install(*args, success=False)
+        self.assertFalse(self.destination.exists())
+        self.assertFalse((self.home / ".agents").exists())
+
+    def test_local_directory_cannot_redirect_to_home(self):
+        (self.repo / ".claude").symlink_to(self.home)
+        self.install(success=False)
+        self.assertFalse((self.home / "skills").exists())
+        self.assertFalse(self.destination.exists())
 
     def test_selected_agent(self):
         self.install("--agent", "claude", "refine-skill")
