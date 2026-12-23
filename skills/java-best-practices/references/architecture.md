@@ -23,6 +23,12 @@ Use this shape only when the business rule requires positive quantities. A stock
 - Implement ports in infrastructure packages such as `client`, `cache` or `database`. Inject implementations through constructors and wire them outside the service. Prefer concrete classes elsewhere.
 - **Package visibility.** Prefer package-private implementation details. Expose only the contracts other packages need.
 
+## Separate persistence ports from repositories
+
+- Name ports after the capability they provide, e.g. `OrderPersistencePort` or `LoadOrderPort`. Avoid bare plurals like `Orders` and vendor-based names like `PostgresOrders`.
+- Implement the port in `OrderPersistenceAdapter`. Map domain and persistence types there and delegate database access to `OrderRepository` in `database.repository`.
+- Prefer Spring Data repositories for routine CRUD in new Spring projects. Respect the existing persistence stack. Keep `JdbcClient` and custom SQL in repository implementations, preserving atomic operations such as conditional inserts and row locking.
+
 ## Keep infrastructure concerns at the boundaries
 
 - **Transaction boundaries.** Group database changes that must succeed or fail together in one short transaction. Manage it in infrastructure and avoid remote calls inside it.

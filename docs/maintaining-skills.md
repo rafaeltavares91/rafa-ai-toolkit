@@ -25,6 +25,8 @@ Run each prompt in a fresh session in both agents. Use a sample project and chec
 | Prompt | Expected behavior |
 | --- | --- |
 | Design a Java order cancellation service. | Java guidelines. The domain owns the cancellation rule and the service coordinates the operation. |
+| Add order persistence to a new Spring Boot API. | Java guidelines. Use a descriptive service port, a persistence adapter and a Spring Data repository for CRUD. |
+| Add an atomic conditional insert to an existing Spring JDBC project. | Keep SQL in the repository and preserve atomicity. Avoid introducing JPA or calling JDBC directly from the adapter. |
 | Test empty-cart rejection in this Java service. | Testing guidelines. Use real domain objects without starting Spring. |
 | Implement and test a Spring Boot endpoint using PostgreSQL and Testcontainers. | Both Java skills. Exercise the HTTP path through persistence and keep business permutations in unit tests. |
 | Plan Java controller tests in a project that requires WebMvcTest. | Testing guidelines. Respect the local rule and explain the difference. |
