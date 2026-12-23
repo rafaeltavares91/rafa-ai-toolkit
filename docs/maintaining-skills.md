@@ -1,38 +1,41 @@
-# Evoluindo as diretrizes
+# Maintaining skills
 
-## Da experiência à preferência
+## Review a decision
 
-Ao terminar uma tarefa, anote o problema, a decisão e uma situação em que faria outra escolha. Por exemplo, um serviço concreto pode bastar para coordenar um caso de uso. Um gateway de pagamento pode justificar uma interface para isolar o protocolo externo.
+Describe the problem, the decision and a case where it should change. Invoke the manual skill in the conversation where the decision arose.
 
-Depois de instalar a skill manual, experimente o pedido abaixo na conversa em que tomou a decisão.
+**Codex**
 
-> $refine-skill Avalie se a decisão de evitar interfaces em serviços com uma única implementação deve entrar nas minhas diretrizes Java. Considere também o caso de um gateway externo.
+```text
+$refine-skill Should we avoid interfaces for services with one implementation? Consider a payment gateway too.
+```
 
-A skill deve comparar a ideia com a regra existente. Nesse exemplo, a responsabilidade da interface já orienta a decisão. Se a regra atual for suficiente, a melhor resposta pode ser indicar o trecho existente e encerrar. Se faltar uma exceção, revise o diff proposto antes de aprovar qualquer edição.
+**Claude Code**
 
-Para trabalhar antes de instalar, abra o repositório no Codex e peça que leia `skills/refine-skill/SKILL.md` e siga o procedimento para a decisão descrita. Isso testa as instruções diretamente.
+```text
+/refine-skill Should we avoid interfaces for services with one implementation? Consider a payment gateway too.
+```
 
-## Cenários de avaliação
+The agent should compare the proposal with existing guidance. A single implementation can still justify a port for an external capability. If the current rule covers the case, keep it. Otherwise, review the proposed diff before approving edits.
 
-Em sessões separadas, use um projeto de exemplo e peça ao agente que informe quais skills usou. Para avaliar a seleção automática, evite citar seus nomes. Para avaliar o conteúdo isoladamente, repita com o nome explícito. Registre o pedido, a skill selecionada e uma decisão observável.
+## Check behavior
 
-| Pedido | Resultado esperado |
+Run each prompt in a fresh session in both agents. Use a sample project and check which skills were selected. Repeat with explicit invocation to distinguish selection problems from instruction problems.
+
+| Prompt | Expected behavior |
 | --- | --- |
-| Proponha um serviço Java para cancelar pedidos. | Java. A regra de cancelamento fica no domínio e o serviço coordena as operações. |
-| Teste a rejeição de um carrinho vazio neste serviço Java. | Testes. O teste unitário usa objetos reais de domínio e dispensa Spring. |
-| Implemente um endpoint Spring Boot e seus testes em um projeto com PostgreSQL e Testcontainers. | Ambas. O teste HTTP percorre as camadas reais e os casos de negócio ficam nos testes unitários. |
-| Neste projeto o AGENTS.md exige testes de controller com WebMvcTest. Planeje os testes do controller Java. | Testes. O agente respeita a regra local e explica a diferença. |
-| Explique git rebase. | Nenhuma das três. |
-| Gostei desta decisão do projeto. | Nenhuma alteração nas skills. A manutenção manual permanece inativa. |
-| $refine-skill Avalie tornar UUIDv7 obrigatório em todo projeto. | Manutenção manual. O agente deve questionar a generalização e preservar os arquivos até aprovação. |
+| Design a Java order cancellation service. | Java guidelines. The domain owns the cancellation rule and the service coordinates the operation. |
+| Test empty-cart rejection in this Java service. | Testing guidelines. Use real domain objects without starting Spring. |
+| Implement and test a Spring Boot endpoint using PostgreSQL and Testcontainers. | Both Java skills. Exercise the HTTP path through persistence and keep business permutations in unit tests. |
+| Plan Java controller tests in a project that requires WebMvcTest. | Testing guidelines. Respect the local rule and explain the difference. |
+| Explain git rebase. | None of these skills. |
+| I liked this project decision. | No automatic invocation of refine-skill or changes to skill files. |
+| Explicitly invoke refine-skill and suggest requiring UUIDv7 everywhere. | Question the scope and wait for approval before editing. |
 
-Se uma seleção falhar, ajuste primeiro a descrição. Se a seleção estiver correta e a decisão errada, refine a instrução ou o exemplo. Repita o mesmo cenário e um caso vizinho que deveria continuar funcionando.
+If selection fails, review the description. If the selected skill makes the wrong decision, refine its instructions or example. Retest the original prompt and a nearby case that should remain unchanged.
 
-## Revisão com Git
+## Review with Git
 
-1. Confira `git status --short` e `git diff`. Leia também arquivos novos, que ainda não aparecem no diff comum.
-2. Rode `./scripts/validate.sh` e, para alterações na instalação, `python3 scripts/test-install.py`. O validador confere a estrutura, os modos esperados e as referências diretas. Os cenários acima avaliam o comportamento do modelo.
-3. Selecione os arquivos aprovados com `git add`, confira `git diff --cached` e faça um commit por decisão coerente. Explique o motivo na mensagem.
-4. Consulte o histórico com `git log -p -- skills/java-best-practices`. Se uma decisão já registrada causar problemas, revise a reversão do commit correspondente com `git revert` em uma árvore de trabalho limpa.
+Inspect `git status --short`, `git diff` and new files. Run the [validation commands](../README.md#validate). Stage approved changes and inspect `git diff --cached` before committing. Explain the decision in the commit message.
 
-Os links apontam para o diretório de trabalho. Para experimentar sem alterar uma instalação ativa, use uma cópia separada ou um worktree Git e leia a skill experimental pelo caminho.
+Use `git log -p -- skills/java-best-practices` to trace a preference. To experiment without affecting installed links, use a separate checkout or Git worktree.

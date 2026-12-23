@@ -13,6 +13,7 @@ class InstallTest(unittest.TestCase):
         home = TemporaryDirectory()
         self.addCleanup(home.cleanup)
         self.home = Path(home.name)
+        self.claude = self.home / ".claude/skills"
         self.destination = self.home / ".agents/skills"
 
     def install(self, *names, success=True):
@@ -34,6 +35,34 @@ class InstallTest(unittest.TestCase):
             link = self.destination / skill.parent.name
             self.assertTrue(link.is_symlink())
             self.assertTrue((link / skill.name).samefile(skill))
+
+            claude = self.claude / skill.parent.name
+            self.assertTrue(claude.is_symlink())
+            if skill.parent.name == "refine-skill":
+                self.assertIn("disable-model-invocation: true", (claude / "SKILL.md").read_text())
+                self.assertTrue((claude / "references/workflow.md").samefile(
+                    skill.parent / "references/workflow.md"))
+            else:
+                self.assertTrue((claude / "SKILL.md").samefile(skill))
+
+    def test_selected_agent(self):
+        self.install("--agent", "claude", "refine-skill")
+        self.assertFalse(self.destination.exists())
+        self.install("--agent", "codex", "java-best-practices")
+        self.assertTrue((self.destination / "java-best-practices").is_symlink())
+        self.assertEqual(list(self.claude.iterdir()), [self.claude / "refine-skill"])
+
+    def test_claude_conflict_prevents_partial_install(self):
+        self.claude.mkdir(parents=True)
+        (self.claude / "refine-skill").mkdir()
+        self.install(success=False)
+        self.assertFalse(self.destination.exists())
+
+    def test_invalid_agent(self):
+        self.install("--agent", "unknown", success=False)
+        self.install("--agent", success=False)
+        self.assertFalse(self.claude.exists())
+        self.assertFalse(self.destination.exists())
 
     def test_conflicts_leave_all_targets_untouched(self):
         self.destination.mkdir(parents=True)

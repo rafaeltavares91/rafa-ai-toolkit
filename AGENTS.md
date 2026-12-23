@@ -1,6 +1,6 @@
 # Maintaining personal skills
 
-- Write skill instructions and examples in English. Write the user guide in Brazilian Portuguese.
+- Write all repository content and script messages in English. Keep instructions concise and compatible with Codex and Claude Code.
 - Treat project conventions as evidence for a proposal. Only promote a preference when the owner approves it. Preserve explicit exceptions and explain consequential changes.
 - Keep each decision in one place. Link optional references from SKILL.md and keep installed skills usable without access to the original Java projects.
 - Respect project instructions over personal defaults. Keep private details and credentials out of examples.
