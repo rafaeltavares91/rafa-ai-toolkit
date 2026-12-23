@@ -6,7 +6,9 @@ Construct real domain objects. Exercise their public behavior, including meaning
 
 ## Services
 
-Instantiate the service directly without starting Spring. Use the project's test stack, favoring JUnit, AssertJ and Mockito where already available. Use fixed inputs and a fixed Clock for time-dependent behavior. Mock external collaborators and keep domain behavior real.
+Instantiate the service directly without starting Spring. Use the project's test stack, favoring JUnit, AssertJ and Mockito where already available. Use fixed inputs and a fixed Clock for time-dependent behavior.
+
+Mock only external collaborators that need isolation. Use real domain objects and avoid deep stubs. Verify interactions only when they express a business guarantee.
 
 For a checkout that must never charge an empty cart, the missing interaction is itself a business guarantee. An illustrative test with an existing fixture might look like this.
 
