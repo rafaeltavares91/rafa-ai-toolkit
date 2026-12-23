@@ -1,0 +1,6 @@
+interface:
+  display_name: "Java Testing Guidelines"
+  short_description: "Select Java test scope and coverage by layer"
+  default_prompt: "Use $java-testing-guidelines to plan regression tests for this endpoint."
+policy:
+  allow_implicit_invocation: true

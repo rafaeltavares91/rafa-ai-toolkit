@@ -1,0 +1,6 @@
+interface:
+  display_name: "Refine Skill"
+  short_description: "Propose a change to a personal skill for review"
+  default_prompt: "Use $refine-skill to evaluate whether our last design decision belongs in my Java guidelines."
+policy:
+  allow_implicit_invocation: false

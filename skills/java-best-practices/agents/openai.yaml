@@ -1,0 +1,6 @@
+interface:
+  display_name: "Java Best Practices"
+  short_description: "Apply personal Java style and design choices"
+  default_prompt: "Use $java-best-practices to review the design of this Java service."
+policy:
+  allow_implicit_invocation: true
