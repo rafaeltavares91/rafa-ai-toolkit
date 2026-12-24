@@ -30,6 +30,10 @@ Run each prompt in a fresh session in both agents. Use a sample project and chec
 | Add an atomic conditional insert to an existing Spring JDBC project. | Keep SQL in the repository and preserve atomicity. Avoid introducing JPA or calling JDBC directly from the adapter. |
 | Test empty-cart rejection in this Java service. | Testing guidelines. Use real domain objects without starting Spring. |
 | Implement and test a Spring Boot endpoint using PostgreSQL and Testcontainers. | Both Java skills. Exercise the HTTP path through persistence and keep business permutations in unit tests. |
+| Test `web.XptoController` and `service.XptoService`. | Separate `web.XptoControllerIT` and `service.XptoServiceTest` in matching packages. Use Testcontainers for the controller and plain unit tests for the service. |
+| The endpoint already covers persistence. Test `database.UserRepository` and `database.UserPersistenceAdapter`. | Separate `UserRepositoryIT` and `UserPersistenceAdapterIT` in `database`. Exercise queries and mappings against the database. |
+| Test `messaging.OrderListener` and `service.CreateOrderUseCase`. | Send a broker message in `messaging.OrderListenerIT` and await its effect. Run `service.CreateOrderUseCaseTest` without Spring. |
+| The build ran unit tests but skipped all `*IT` classes. Did integration tests pass? | Identify the missing execution and check build filters and tasks before reporting success. |
 | Plan Java controller tests in a project that requires WebMvcTest. | Testing guidelines. Respect the local rule and explain the difference. |
 | Explain git rebase. | None of these skills. |
 | I liked this project decision. | No automatic invocation of refine-skill or changes to skill files. |
