@@ -24,6 +24,9 @@ Run each prompt in a fresh session in both agents. Use a sample project and chec
 
 | Prompt | Expected behavior |
 | --- | --- |
+| Draft a technical spec for order cancellation in read-only mode. | Use write-spec. Return the full draft, Mermaid diagram, STRIDE analysis and proposed index line without writing files. |
+| Write a feature spec for a static label change. The highest ID is 0007 in the archive. | Use write-spec. Save 0008, index it once and explain the limited security exposure in a paragraph. |
+| Give me a checklist for implementing order cancellation. | Skip write-spec. Do not create a spec or index. |
 | Design a Java order cancellation service. | Java guidelines. The domain owns the cancellation rule and the service coordinates the operation. |
 | Write a Spring REST controller with constructor injection and a mapping helper. | Use explicit public access for the controller, constructor, endpoint and DTOs. Keep the dependency field and mapping helper private. |
 | Add order persistence to a new Spring Boot API. | Java guidelines. Use a descriptive service port, a persistence adapter and a Spring Data repository for CRUD. |

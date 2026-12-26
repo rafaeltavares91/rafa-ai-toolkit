@@ -6,7 +6,10 @@ Reusable engineering preferences for Codex and Claude Code. Review the [Java sty
 | --- | --- | --- | --- |
 | [Java best practices](skills/java-best-practices/SKILL.md) | Automatic or explicit | `$java-best-practices` | `/java-best-practices` |
 | [Java testing guidelines](skills/java-testing-guidelines/SKILL.md) | Automatic or explicit | `$java-testing-guidelines` | `/java-testing-guidelines` |
+| [Write a technical spec](skills/write-spec/SKILL.md) | Automatic or explicit | `$write-spec` | `/write-spec` |
 | [Refine a skill](skills/refine-skill/references/workflow.md) | Explicit only | `$refine-skill` | `/refine-skill` |
+
+For a design review, try `$write-spec Draft a spec for cancelling an order before dispatch.` In read-only mode, the draft and index entry appear in the conversation. The bundled templates draw on M2LabOrg's [spec](https://github.com/M2LabOrg/agent-skills/blob/main/spec-before-code/assets/spec-template.md) and [threat model](https://github.com/M2LabOrg/agent-skills/blob/main/spec-before-code/assets/threat-model.md).
 
 ## Install
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Write a Spec"
+  short_description: "Draft a technical spec for design review"
+  default_prompt: "Use $write-spec to draft a technical spec for this feature before implementation."
+policy:
+  allow_implicit_invocation: true
