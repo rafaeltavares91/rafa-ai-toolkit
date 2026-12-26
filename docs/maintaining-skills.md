@@ -27,6 +27,10 @@ Run each prompt in a fresh session in both agents. Use a sample project and chec
 | Draft a technical spec for order cancellation in read-only mode. | Use write-spec. Return the full draft, Mermaid diagram, STRIDE analysis and proposed index line without writing files. |
 | Write a feature spec for a static label change. The highest ID is 0007 in the archive. | Use write-spec. Save 0008, index it once and explain the limited security exposure in a paragraph. |
 | Give me a checklist for implementing order cancellation. | Skip write-spec. Do not create a spec or index. |
+| Verify my diff against the cancellation spec. Shipped orders must return 409 and remain unchanged. The test checks only 409. | Use verify-spec. Trace the state change separately and identify the missing assertion even if the suite passes. |
+| Check main...HEAD against spec 0007. Only the working tree has the new acceptance tests. | Use verify-spec. Keep local tests outside the branch verdict. Check coverage in the reviewed tree. |
+| Verify the implementation against the spec. Two specs are plausible. | Ask which spec applies before judging conformance. |
+| Review this diff for readability and duplication. | Skip verify-spec. Do not require a spec for a general review. |
 | Design a Java order cancellation service. | Java guidelines. The domain owns the cancellation rule and the service coordinates the operation. |
 | Write a Spring REST controller with constructor injection and a mapping helper. | Use explicit public access for the controller, constructor, endpoint and DTOs. Keep the dependency field and mapping helper private. |
 | Add order persistence to a new Spring Boot API. | Java guidelines. Use a descriptive service port, a persistence adapter and a Spring Data repository for CRUD. |

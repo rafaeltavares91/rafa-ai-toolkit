@@ -1,0 +1,6 @@
+interface:
+  display_name: "Verify Spec"
+  short_description: "Check a diff against spec goals and behavioral tests"
+  default_prompt: "Use $verify-spec to review my local changes against specs/0001-order-cancellation.md and verify the automated tests."
+policy:
+  allow_implicit_invocation: true
