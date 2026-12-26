@@ -1,4 +1,4 @@
-# Personal AI Skills
+# Personal AI Skills and Agents
 
 Reusable engineering preferences for Codex and Claude Code. Review the [Java style](skills/java-best-practices/references/coding-style.md), [architecture](skills/java-best-practices/references/architecture.md), [unit testing](skills/java-testing-guidelines/references/unit-testing.md) and [integration testing](skills/java-testing-guidelines/references/integration-testing.md) guidelines before installing them across projects.
 
@@ -14,9 +14,17 @@ For a design review, try `$write-spec Draft a spec for cancelling an order befor
 
 After implementation, run `$verify-spec Review my local changes against specs/0001-order-cancellation.md.` For committed work, specify the range, for example `/verify-spec Review main...HEAD against specs/0001-order-cancellation.md.` The report maps each goal and acceptance criterion to code, automated assertions and test results.
 
+## Optional agents
+
+Use [Planner](agents/planner.md), [Developer](agents/developer.md) and [Reviewer](agents/reviewer.md) in separate sessions. See [Installing and running agents](docs/agents.md) for native configuration, prompts and handoffs.
+
+```bash
+./scripts/install.sh --local ../my-project --with-agents
+```
+
 ## Install
 
-By default, the installer links all skills for both agents into the **current Git repository**, even from a subdirectory. From the target project, run the installer by path, for example `~/Documents/Repos/skills/scripts/install.sh`.
+By default, the installer links all skills for both providers into the **current Git repository**, even from a subdirectory. From the target project, run the installer by path, for example `~/Documents/Repos/skills/scripts/install.sh`.
 
 From this checkout, select another repository with `--local`. Put options before skill names.
 
@@ -40,6 +48,6 @@ To uninstall, inspect the link from the target repository with `ls -l .claude/sk
 python3 scripts/test-install.py
 ```
 
-Validation uses Python 3 with PyYAML or `uv`, which may download PyYAML. The Codex skill-creator validator runs when available. Installation tests use temporary home directories.
+Validation uses Python 3 with PyYAML or `uv`, which may download PyYAML. The Codex skill-creator validator runs when available. Installation tests use Python 3.11+ for TOML parsing and temporary home directories.
 
 See [Creating skills](docs/creating-skills.md) and [Maintaining skills](docs/maintaining-skills.md) for examples and behavioral checks.

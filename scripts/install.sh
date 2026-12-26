@@ -4,12 +4,15 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 agent=both
 scope=
+exclude=
 project=.
+with_agents=false
 usage() {
-    echo "Usage: $0 [--local PATH | --global] [--agent codex|claude|both] [skill ...]"
+    echo "Usage: $0 [--local PATH | --global] [--agent codex|claude|both] [--with-agents | skill ...]"
 }
 while (( $# )); do
     case "$1" in
+        --with-agents) with_agents=true; shift ;;
         --local)
             [[ -z "$scope" && -n ${2:-} && $2 != --* ]] || { usage >&2; exit 1; }
             scope=local
@@ -45,15 +48,23 @@ else
     [[ "$exclude" == /* ]] || exclude="$base/$exclude"
 fi
 
+if [[ "$with_agents" == true && $# != 0 ]]; then
+    echo "--with-agents requires the full skill set. Omit skill names." >&2
+    exit 1
+fi
+
 if (( $# == 0 )); then
     for folder in "$root"/skills/*; do
         [[ -f "$folder/SKILL.md" ]] && set -- "$@" "${folder##*/}"
     done
 fi
 
-# Check every destination before creating any links.
+# Check every destination before creating files or links.
 for phase in check install; do
     for client in "${agents[@]}"; do
+        if [[ "$with_agents" == true ]]; then
+            python3 "$root/scripts/install-agents.py" "$phase" "$base" "$client" "$exclude"
+        fi
         folder=.agents
         [[ "$client" == claude ]] && folder=.claude
         destination="$base/$folder/skills"

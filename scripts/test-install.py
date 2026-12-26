@@ -1,4 +1,5 @@
 """Exercise the installer with an isolated home directory."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -48,6 +49,62 @@ class InstallTest(unittest.TestCase):
                     skill.parent / "references/workflow.md"))
             else:
                 self.assertTrue((claude / "SKILL.md").samefile(skill))
+
+        for folder in (".claude", ".codex"):
+            self.assertFalse((self.repo / folder / "agents").exists())
+
+    def test_native_agents(self):
+        import tomllib
+
+        self.install("--with-agents")
+        rules = self.repo / ".git/info/exclude"
+        before = rules.read_text()
+        self.install("--with-agents")
+        self.assertEqual(before, rules.read_text())
+        for role in ("planner", "developer", "reviewer"):
+            title, body = (ROOT / f"agents/{role}.md").read_text().split("\n\n", 1)
+            codex = self.repo / f".codex/agents/{role}.toml"
+            config = tomllib.loads(codex.read_text())
+            self.assertEqual(config["name"], role)
+            self.assertEqual(config["description"], title[2:])
+            self.assertEqual(config["developer_instructions"], body)
+            self.assertFalse(config["features"]["request_permissions_tool"])
+            claude = self.repo / f".claude/agents/{role}.md"
+            _, header, instructions = claude.read_text().split("---\n", 2)
+            self.assertEqual(instructions, "\n" + body)
+            meta = dict(line.split(": ", 1) for line in header.splitlines())
+            self.assertEqual(meta["name"], role)
+            self.assertEqual(json.loads(meta["description"]), title[2:])
+            self.assertEqual(meta["permissionMode"], "default" if role == "developer" else "plan")
+            for tool in ("Edit", "Write"):
+                self.assertEqual(tool in meta["tools"].split(", "), role == "developer")
+            skills = json.loads(meta["skills"])
+            self.assertNotIn("refine-skill", skills)
+            for skill in skills:
+                self.assertIn(f"`{skill}`", body)
+                self.assertTrue((self.claude / skill / "SKILL.md").is_file())
+            for path in (codex, claude):
+                self.assertIn("/" + path.relative_to(self.repo).as_posix(), before.splitlines())
+
+    def test_agent_scope_and_conflicts(self):
+        self.install("--with-agents", "write-spec", success=False)
+        target = self.repo / ".claude/agents/reviewer.md"
+        target.parent.mkdir(parents=True)
+        target.write_text("custom")
+        self.install("--with-agents", success=False)
+        self.assertEqual(target.read_text(), "custom")
+        self.assertFalse(self.destination.exists())
+        self.assertFalse((self.repo / ".codex").exists())
+        self.install("--global", "--agent", "codex", "--with-agents")
+        self.assertTrue((self.home / ".codex/agents/planner.toml").is_file())
+        self.assertFalse((self.home / ".claude").exists())
+
+    def test_symlinked_agent_directory(self):
+        (self.repo / ".codex").mkdir()
+        (self.repo / ".codex/agents").symlink_to(self.home)
+        self.install("--with-agents", success=False)
+        self.assertFalse((self.home / "planner.toml").exists())
+        self.assertFalse(self.destination.exists())
 
     def test_local_from_outside_repository(self):
         self.cwd = self.home
