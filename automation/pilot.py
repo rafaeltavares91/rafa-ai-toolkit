@@ -129,6 +129,23 @@ def context():
                 body=issue["body"] or "", updated=issue["updated_at"])
 
 
+def codex_failure(role, process):
+    # Runner logs are public. Report only fixed labels, never the raw CLI output.
+    details = process.stderr.lower()
+    categories = (
+        ("API authentication", ("invalid_api_key", "incorrect api key", "401 unauthorized", "not logged in")),
+        ("API quota or billing", ("insufficient_quota", "exceeded your current quota", "billing_hard_limit")),
+        ("API rate limit", ("rate_limit_exceeded", "rate limit reached", "429 too many requests")),
+        ("API access or model permissions", ("403 forbidden", "model_not_found", "permission denied for")),
+        ("CLI arguments or configuration", ("unexpected argument", "cannot be combined", "invalid configuration")),
+        ("sandbox or filesystem", ("operation not permitted", "permission denied", "failed to initialize")),
+        ("network", ("connection refused", "failed to connect", "dns error", "timed out")),
+    )
+    reason = next((label for label, markers in categories if any(m in details for m in markers)),
+                  "unclassified CLI error")
+    return f"Codex {role} session failed (exit {process.returncode}, {reason})."
+
+
 def session(role, task, schema=None):
     sandbox = "workspace-write" if role == "developer" else "read-only"
     with tempfile.TemporaryDirectory() as tmp:
@@ -140,9 +157,11 @@ def session(role, task, schema=None):
             file.write_text(json.dumps(schema))
             args.extend(["--output-schema", file])
         prompt = f"Delegate only to the {role} subagent. Wait and return its complete response.\n{task}"
-        process = subprocess.run([*args, "-"], input=prompt, text=True,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        require(process.returncode == 0 and output.exists(), f"Codex {role} session failed.")
+        process = subprocess.run([*args, "-"], input=prompt, text=True, errors="replace",
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if process.returncode:
+            raise SystemExit(codex_failure(role, process))
+        require(output.exists(), f"Codex {role} session returned no final message.")
         return output.read_text().strip()
 
 

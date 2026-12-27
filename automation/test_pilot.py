@@ -2,12 +2,28 @@
 
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import pilot
+
+
+class CodexFailureTest(unittest.TestCase):
+    def test_public_logs_contain_only_fixed_diagnostics(self):
+        for message, category in [
+            ("401 Unauthorized", "API authentication"),
+            ("insufficient_quota", "API quota or billing"),
+            ("unexpected argument", "CLI arguments or configuration"),
+            ("unknown error", "unclassified CLI error"),
+        ]:
+            with self.subTest(message=message):
+                process = subprocess.CompletedProcess([], 1, stderr=message + " private data")
+                diagnostic = pilot.codex_failure("planner", process)
+                self.assertIn(category, diagnostic)
+                self.assertNotIn("private data", diagnostic)
 
 
 class PilotTest(unittest.TestCase):
