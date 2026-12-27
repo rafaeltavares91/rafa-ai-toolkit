@@ -7,7 +7,7 @@ Use this pilot in a trusted Java repository owned by your personal GitHub accoun
 1. Make this version of the toolkit available on GitHub and record its full commit SHA. From the target repository, run the installer. This example assumes the toolkit checkout is a sibling directory.
 
    ```sh
-   ../skills/scripts/install.sh --workflows
+   ../rafa-ai-toolkit/scripts/install.sh --workflows
    ```
 
    Add `--with-agents` to install all skills and agents locally in the same run. Use `--agent codex` with `--with-agents` to limit the local installation to Codex.

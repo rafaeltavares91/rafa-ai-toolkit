@@ -1,4 +1,4 @@
-# Personal AI Skills and Agents
+# Rafa AI Toolkit
 
 Reusable engineering preferences for Codex and Claude Code. Review the [Java style](skills/java-best-practices/references/coding-style.md), [architecture](skills/java-best-practices/references/architecture.md), [unit testing](skills/java-testing-guidelines/references/unit-testing.md) and [integration testing](skills/java-testing-guidelines/references/integration-testing.md) guidelines before installing them across projects.
 
@@ -20,7 +20,7 @@ Use [Planner](agents/planner.md), [Developer](agents/developer.md) and [Reviewer
 
 For a Java project on GitHub, the [Actions pilot](automation/README.md) opens a spec PR from a labeled issue and runs implementation and independent review after you merge the spec.
 
-From the target repository, run `../skills/scripts/install.sh --with-agents --workflows` to install all skills and agents and copy both workflows for review and commit. This example assumes sibling checkouts. Use `--workflows` alone for the workflows only.
+From the target repository, run `../rafa-ai-toolkit/scripts/install.sh --with-agents --workflows` to install all skills and agents and copy both workflows for review and commit. This example assumes sibling checkouts. Use `--workflows` alone for the workflows only.
 
 ```bash
 ./scripts/install.sh --local ../my-project --with-agents
@@ -28,7 +28,7 @@ From the target repository, run `../skills/scripts/install.sh --with-agents --wo
 
 ## Install
 
-By default, the installer links all skills for both providers into the **current Git repository**, even from a subdirectory. From the target project, run the installer by path, for example `~/Documents/Repos/skills/scripts/install.sh`.
+By default, the installer links all skills for both providers into the **current Git repository**, even from a subdirectory. From the target project, run the installer by path, for example `~/Documents/Repos/rafa-ai-toolkit/scripts/install.sh`.
 
 From this checkout, select another repository with `--local`. Put options before skill names.
 
