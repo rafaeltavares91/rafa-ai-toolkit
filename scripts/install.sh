@@ -7,11 +7,14 @@ scope=
 exclude=
 project=.
 with_agents=false
+workflows=false
 usage() {
     echo "Usage: $0 [--local PATH | --global] [--agent codex|claude|both] [--with-agents | skill ...]"
+    echo "       $0 [--local PATH] --workflows [--with-agents [--agent codex|claude|both]]"
 }
 while (( $# )); do
     case "$1" in
+        --workflows) workflows=true; shift ;;
         --with-agents) with_agents=true; shift ;;
         --local)
             [[ -z "$scope" && -n ${2:-} && $2 != --* ]] || { usage >&2; exit 1; }
@@ -37,6 +40,11 @@ case "$agent" in
     *) usage >&2; exit 1 ;;
 esac
 
+if [[ "$workflows" == true && ( "$scope" == global || $# != 0 || ( "$with_agents" == false && "$agent" != both ) ) ]]; then
+    usage >&2
+    exit 1
+fi
+
 if [[ "$scope" == global ]]; then
     base=$HOME
 else
@@ -46,6 +54,46 @@ else
     fi
     exclude=$(git -C "$base" rev-parse --git-path info/exclude)
     [[ "$exclude" == /* ]] || exclude="$base/$exclude"
+fi
+
+install_workflows() {
+    local destination="$base/.github/workflows" name source target
+    local files=(toolkit-spec.yml toolkit-code.yml)
+    if [[ -L "$base/.github" || -L "$destination" ]]; then
+        echo "Refusing to install through a symlinked project directory: $destination" >&2
+        exit 1
+    fi
+    for name in "${files[@]}"; do
+        source="$root/automation/workflows/$name"
+        target="$destination/$name"
+        if [[ ! -f "$source" ]]; then
+            echo "Missing workflow template: $source" >&2
+            exit 1
+        fi
+        if [[ -L "$target" || ( -e "$target" && ! -f "$target" ) ]] ||
+            { [[ -f "$target" ]] && ! cmp -s "$source" "$target"; }; then
+            echo "Existing destination preserved: $target" >&2
+            exit 1
+        fi
+        if git -C "$base" check-ignore -q ".github/workflows/$name"; then
+            echo "Git ignores this workflow: $target" >&2
+            exit 1
+        fi
+    done
+    [[ "$1" == install ]] || return 0
+    mkdir -p "$destination"
+    for name in "${files[@]}"; do
+        target="$destination/$name"
+        [[ -f "$target" ]] && continue
+        (set -C; cat "$root/automation/workflows/$name" > "$target")
+        echo "Installed .github/workflows/$name"
+    done
+    echo "Review and commit the workflows. See $root/automation/README.md for GitHub setup."
+}
+
+if [[ "$workflows" == true && "$with_agents" == false ]]; then
+    install_workflows install
+    exit 0
 fi
 
 if [[ "$with_agents" == true && $# != 0 ]]; then
@@ -61,6 +109,9 @@ fi
 
 # Check every destination before creating files or links.
 for phase in check install; do
+    if [[ "$workflows" == true ]]; then
+        install_workflows "$phase"
+    fi
     for client in "${agents[@]}"; do
         if [[ "$with_agents" == true ]]; then
             python3 "$root/scripts/install-agents.py" "$phase" "$base" "$client" "$exclude"

@@ -53,6 +53,71 @@ class InstallTest(unittest.TestCase):
         for folder in (".claude", ".codex"):
             self.assertFalse((self.repo / folder / "agents").exists())
 
+    def test_workflows_are_committable_and_idempotent(self):
+        self.install("--workflows")
+        folders = self.repo / ".github/workflows"
+        names = ["toolkit-code.yml", "toolkit-spec.yml"]
+        for name in names:
+            target = folders / name
+            self.assertFalse(target.is_symlink())
+            self.assertEqual(target.read_bytes(), (ROOT / "automation/workflows" / name).read_bytes())
+        self.install("--local", str(self.repo), "--workflows")
+        status = subprocess.check_output(
+            ["git", "status", "--porcelain", "-uall"], cwd=self.repo, text=True)
+        self.assertEqual(status.splitlines(), ["?? .github/workflows/" + name for name in names])
+        self.assertFalse(self.destination.exists())
+        self.assertFalse(self.claude.exists())
+
+    def test_workflow_conflicts_prevent_partial_install(self):
+        folder = self.repo / ".github/workflows"
+        folder.mkdir(parents=True)
+        target = folder / "toolkit-code.yml"
+        target.write_text("custom")
+        self.install("--workflows", success=False)
+        self.assertEqual(target.read_text(), "custom")
+        self.assertFalse((folder / "toolkit-spec.yml").exists())
+        target.unlink()
+        target.symlink_to(self.home / "missing")
+        self.install("--workflows", success=False)
+        self.assertFalse((folder / "toolkit-spec.yml").exists())
+        (self.repo / ".gitignore").write_text(".github/workflows/toolkit-spec.yml\n")
+        target.unlink()
+        self.install("--workflows", success=False)
+        self.assertFalse((folder / "toolkit-code.yml").exists())
+
+    def test_workflows_require_a_local_repository(self):
+        self.install("--global", "--workflows", success=False)
+        self.install("--global", "--workflows", "--with-agents", success=False)
+        self.assertFalse((self.home / ".github").exists())
+        (self.repo / ".github").symlink_to(self.home)
+        self.install("--workflows", success=False)
+        self.assertFalse((self.home / "workflows").exists())
+
+    def test_combined_install(self):
+        args = ("--with-agents", "--workflows")
+        self.install(*args)
+        self.install(*args)
+        for name in ("toolkit-code.yml", "toolkit-spec.yml"):
+            self.assertTrue((self.repo / ".github/workflows" / name).is_file())
+        for role in ("planner", "developer", "reviewer"):
+            self.assertTrue((self.repo / f".codex/agents/{role}.toml").is_file())
+            self.assertTrue((self.repo / f".claude/agents/{role}.md").is_file())
+        for skill in (ROOT / "skills").glob("*/SKILL.md"):
+            self.assertTrue((self.destination / skill.parent.name).is_symlink())
+            self.assertTrue((self.claude / skill.parent.name).is_symlink())
+
+    def test_combined_install_checks_all_destinations_first(self):
+        agent = self.repo / ".codex/agents/planner.toml"
+        agent.parent.mkdir(parents=True)
+        agent.write_text("custom")
+        args = ("--with-agents", "--workflows", "--agent", "codex")
+        self.install(*args, success=False)
+        self.assertFalse((self.repo / ".github").exists())
+        agent.unlink()
+        self.install(*args)
+        self.assertTrue(agent.is_file())
+        self.assertFalse(self.claude.exists())
+
     def test_native_agents(self):
         import tomllib
 

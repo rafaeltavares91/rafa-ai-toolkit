@@ -4,12 +4,15 @@ Use this pilot in a trusted Java repository owned by your personal GitHub accoun
 
 ## Setup
 
-1. Make this version of the toolkit available on GitHub and record its full commit SHA. From the toolkit root, copy both workflows into the target repository. Check for existing files with the same names before copying.
+1. Make this version of the toolkit available on GitHub and record its full commit SHA. From the target repository, run the installer. This example assumes the toolkit checkout is a sibling directory.
 
    ```sh
-   mkdir -p ../my-project/.github/workflows
-   cp -i automation/workflows/toolkit-*.yml ../my-project/.github/workflows/
+   ../skills/scripts/install.sh --workflows
    ```
+
+   Add `--with-agents` to install all skills and agents locally in the same run. Use `--agent codex` with `--with-agents` to limit the local installation to Codex.
+
+   Review and commit `.github/workflows/toolkit-spec.yml` and `.github/workflows/toolkit-code.yml`. The installer skips identical files and stops before copying if either destination conflicts. From the toolkit root, you can also use `./scripts/install.sh --local ../my-project --workflows`.
 
 2. In the target repository's Actions settings, set the following repository variables and secrets.
 

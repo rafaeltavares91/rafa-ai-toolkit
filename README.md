@@ -20,6 +20,8 @@ Use [Planner](agents/planner.md), [Developer](agents/developer.md) and [Reviewer
 
 For a Java project on GitHub, the [Actions pilot](automation/README.md) opens a spec PR from a labeled issue and runs implementation and independent review after you merge the spec.
 
+From the target repository, run `../skills/scripts/install.sh --with-agents --workflows` to install all skills and agents and copy both workflows for review and commit. This example assumes sibling checkouts. Use `--workflows` alone for the workflows only.
+
 ```bash
 ./scripts/install.sh --local ../my-project --with-agents
 ```
