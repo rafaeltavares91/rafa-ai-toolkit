@@ -157,8 +157,11 @@ def session(role, task, schema=None):
             file.write_text(json.dumps(schema))
             args.extend(["--output-schema", file])
         prompt = f"Delegate only to the {role} subagent. Wait and return its complete response.\n{task}"
+        # codex exec reads its per-invocation API key from CODEX_API_KEY.
+        env = os.environ.copy()
+        env["CODEX_API_KEY"] = env.pop("OPENAI_API_KEY").strip()
         process = subprocess.run([*args, "-"], input=prompt, text=True, errors="replace",
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         if process.returncode:
             raise SystemExit(codex_failure(role, process))
         require(output.exists(), f"Codex {role} session returned no final message.")

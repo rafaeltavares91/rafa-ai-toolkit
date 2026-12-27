@@ -12,6 +12,14 @@ import pilot
 
 
 class CodexFailureTest(unittest.TestCase):
+    def test_exec_receives_the_actions_secret_as_codex_api_key(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key\n"}, clear=True):
+            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stderr="")) as cli:
+                with self.assertRaises(SystemExit):
+                    pilot.session("planner", "Draft a spec")
+            self.assertEqual(cli.call_args.kwargs["env"], {"CODEX_API_KEY": "test-key"})
+            self.assertNotIn("CODEX_API_KEY", os.environ)
+
     def test_public_logs_contain_only_fixed_diagnostics(self):
         for message, category in [
             ("401 Unauthorized", "API authentication"),
