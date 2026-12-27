@@ -18,6 +18,8 @@ After implementation, run `$verify-spec Review my local changes against specs/00
 
 Use [Planner](agents/planner.md), [Developer](agents/developer.md) and [Reviewer](agents/reviewer.md) in separate sessions. See [Installing and running agents](docs/agents.md) for native configuration, prompts and handoffs.
 
+For a Java project on GitHub, the [Actions pilot](automation/README.md) opens a spec PR from a labeled issue and runs implementation and independent review after you merge the spec.
+
 ```bash
 ./scripts/install.sh --local ../my-project --with-agents
 ```
