@@ -1,28 +1,6 @@
 # Rafa AI Toolkit
 
-Reusable engineering preferences for Codex and Claude Code. Review the [Java style](skills/java-best-practices/references/coding-style.md), [architecture](skills/java-best-practices/references/architecture.md), [unit testing](skills/java-testing-guidelines/references/unit-testing.md) and [integration testing](skills/java-testing-guidelines/references/integration-testing.md) guidelines before installing them across projects.
-
-| Skill | Invocation | Codex | Claude Code |
-| --- | --- | --- | --- |
-| [Java best practices](skills/java-best-practices/SKILL.md) | Automatic or explicit | `$java-best-practices` | `/java-best-practices` |
-| [Java testing guidelines](skills/java-testing-guidelines/SKILL.md) | Automatic or explicit | `$java-testing-guidelines` | `/java-testing-guidelines` |
-| [Write a technical spec](skills/write-spec/SKILL.md) | Automatic or explicit | `$write-spec` | `/write-spec` |
-| [Verify a spec](skills/verify-spec/SKILL.md) | Automatic or explicit | `$verify-spec` | `/verify-spec` |
-| [Refine a skill](skills/refine-skill/references/workflow.md) | Explicit only | `$refine-skill` | `/refine-skill` |
-
-For a design review, try `$write-spec Draft a spec for cancelling an order before dispatch.` In read-only mode, the draft and index entry appear in the conversation. The bundled templates draw on M2LabOrg's [spec](https://github.com/M2LabOrg/agent-skills/blob/main/spec-before-code/assets/spec-template.md) and [threat model](https://github.com/M2LabOrg/agent-skills/blob/main/spec-before-code/assets/threat-model.md).
-
-After implementation, run `$verify-spec Review my local changes against specs/0001-order-cancellation.md.` For committed work, specify the range, for example `/verify-spec Review main...HEAD against specs/0001-order-cancellation.md.` The report maps each goal and acceptance criterion to code, automated assertions and test results.
-
-## Agents (Optional)
-
-Run each agent in a fresh session and pass its artifacts to the next stage. See [Installing and running agents](docs/agents.md) for example prompts and handoffs.
-
-1. [Planner](agents/planner.md) uses `write-spec` to turn requirements into a draft SPEC with acceptance criteria. Review, save and approve the draft before implementation.
-2. [Developer](agents/developer.md) implements the approved SPEC. For Java, it uses `java-best-practices` and `java-testing-guidelines` to produce a DIFF with code and tests.
-3. [Reviewer](agents/reviewer.md) uses `verify-spec` to compare the DIFF against the same approved SPEC revision and check the evidence for each acceptance criterion.
-
-After a passing review, commit the changes and open a PR. If the PR surfaces a reusable lesson, invoke `refine-skill` explicitly and approve the proposal before updating the skill.
+Rafa AI Toolkit is a Java development kit for Codex and Claude Code. Each stage pairs a specialized agent with skills for planning, implementation, testing or verification. The Planner drafts a spec, the Developer implements it, and the Reviewer checks the diff against the approved spec.
 
 ```mermaid
 flowchart LR
@@ -47,6 +25,32 @@ flowchart LR
     class commit,pr publish
     class backprop refine
 ```
+
+## Skills
+
+Review the [Java style](skills/java-best-practices/references/coding-style.md), [architecture](skills/java-best-practices/references/architecture.md), [unit testing](skills/java-testing-guidelines/references/unit-testing.md) and [integration testing](skills/java-testing-guidelines/references/integration-testing.md) guidelines before installing them across projects.
+
+| Skill | Invocation | Codex | Claude Code |
+| --- | --- | --- | --- |
+| [Java best practices](skills/java-best-practices/SKILL.md) | Automatic or explicit | `$java-best-practices` | `/java-best-practices` |
+| [Java testing guidelines](skills/java-testing-guidelines/SKILL.md) | Automatic or explicit | `$java-testing-guidelines` | `/java-testing-guidelines` |
+| [Write a technical spec](skills/write-spec/SKILL.md) | Automatic or explicit | `$write-spec` | `/write-spec` |
+| [Verify a spec](skills/verify-spec/SKILL.md) | Automatic or explicit | `$verify-spec` | `/verify-spec` |
+| [Refine a skill](skills/refine-skill/references/workflow.md) | Explicit only | `$refine-skill` | `/refine-skill` |
+
+For a design review, try `$write-spec Draft a spec for cancelling an order before dispatch.` In read-only mode, the draft and index entry appear in the conversation. The bundled templates draw on M2LabOrg's [spec](https://github.com/M2LabOrg/agent-skills/blob/main/spec-before-code/assets/spec-template.md) and [threat model](https://github.com/M2LabOrg/agent-skills/blob/main/spec-before-code/assets/threat-model.md).
+
+After implementation, run `$verify-spec Review my local changes against specs/0001-order-cancellation.md.` For committed work, specify the range, for example `/verify-spec Review main...HEAD against specs/0001-order-cancellation.md.` The report maps each goal and acceptance criterion to code, automated assertions and test results.
+
+## Agents (Optional)
+
+Run each agent in a fresh session and pass its artifacts to the next stage. See [Installing and running agents](docs/agents.md) for example prompts and handoffs.
+
+1. [Planner](agents/planner.md) uses `write-spec` to turn requirements into a draft SPEC with acceptance criteria. Review, save and approve the draft before implementation.
+2. [Developer](agents/developer.md) implements the approved SPEC. It uses `java-best-practices` and `java-testing-guidelines` to produce a DIFF with code and tests.
+3. [Reviewer](agents/reviewer.md) uses `verify-spec` and both Java skills to compare the DIFF against the same approved SPEC revision and check the evidence for each acceptance criterion.
+
+After a passing review, commit the changes and open a PR. If the PR surfaces a reusable lesson, invoke `refine-skill` explicitly and approve the proposal before updating the skill.
 
 ## Install
 
