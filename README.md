@@ -18,6 +18,32 @@ After implementation, run `$verify-spec Review my local changes against specs/00
 
 Use [Planner](agents/planner.md), [Developer](agents/developer.md) and [Reviewer](agents/reviewer.md) in separate sessions. See [Installing and running agents](docs/agents.md) for native configuration, prompts and handoffs.
 
+In a Java project, pass the approved SPEC to the Developer and the same revision to the Reviewer. After a passing review, commit the changes and open a PR. If the PR surfaces a reusable lesson, invoke `refine-skill` explicitly and approve the proposal before updating the skill.
+
+```mermaid
+flowchart LR
+    planner(["Planner<br/>write-spec"]) --> spec[/SPEC/]
+    spec --> developer(["Developer<br/>java-best-practices<br/>java-testing-guidelines"])
+    developer --> diff[/DIFF/]
+    spec --> reviewer(["Reviewer<br/>verify-spec"])
+    diff --> reviewer
+    reviewer -->|PASS| commit([Commit]) --> pr[/PR/]
+    reviewer -->|FAIL| developer
+    pr -.-> backprop(["Backpropagate<br/>refine-skill"])
+    backprop -.->|Updated skill| planner
+
+    classDef plan fill:#f5e58a,stroke:#a18a28,color:#222
+    classDef code fill:#c9a5ff,stroke:#8453bc,color:#222
+    classDef verify fill:#b4eb70,stroke:#609a32,color:#222
+    classDef publish fill:#83e1ef,stroke:#318d9c,color:#222
+    classDef refine fill:#ffb25e,stroke:#c66b18,color:#222
+    class planner,spec plan
+    class developer,diff code
+    class reviewer verify
+    class commit,pr publish
+    class backprop refine
+```
+
 For a Java project on GitHub, the [Actions pilot](automation/README.md) opens a spec PR from a labeled issue and runs implementation and independent review after you merge the spec.
 
 From the target repository, run `../rafa-ai-toolkit/scripts/install.sh --with-agents --workflows` to install all skills and agents and copy both workflows for review and commit. This example assumes sibling checkouts. Use `--workflows` alone for the workflows only.
