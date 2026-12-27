@@ -101,6 +101,11 @@ class PilotTest(unittest.TestCase):
                                "index_entry": "- [0001 — Cancel](0001-cancel.md) — Draft"})
         self.assertIn(self.pr["merge_commit_sha"], task)
         self.assertIn("Owner edit", self.path.read_text())
+        self.assertIn(f"{self.repo['owner']['login']} merged PR #9 into main", task)
+        self.assertIn("explicitly authorizes implementation of all acceptance criteria", task)
+        self.assertIn("'In review' by design", task)
+        self.assertIn("'Accepted' in a separate commit", task)
+        pilot.check_spec(self.path, "In review")
         if role == "developer":
             Path("Order.java").write_text("class Order {}\n")
             return json.dumps({"report": "Tested order cancellation.", "blocker": ""})
