@@ -24,6 +24,9 @@ class CodexFailureTest(unittest.TestCase):
         for message, category in [
             ("401 Unauthorized", "API authentication"),
             ("insufficient_quota", "API quota or billing"),
+            ("You have hit your usage limit", "API quota or billing"),
+            ("Unexpected status 429", "HTTP 429"),
+            ("Invalid schema for response_format", "API request rejected"),
             ("unexpected argument", "CLI arguments or configuration"),
             ("unknown error", "unclassified CLI error"),
         ]:

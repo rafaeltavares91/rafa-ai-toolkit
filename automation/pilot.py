@@ -134,15 +134,23 @@ def codex_failure(role, process):
     details = process.stderr.lower()
     categories = (
         ("API authentication", ("invalid_api_key", "incorrect api key", "401 unauthorized", "not logged in")),
-        ("API quota or billing", ("insufficient_quota", "exceeded your current quota", "billing_hard_limit")),
-        ("API rate limit", ("rate_limit_exceeded", "rate limit reached", "429 too many requests")),
-        ("API access or model permissions", ("403 forbidden", "model_not_found", "permission denied for")),
+        ("API quota or billing", ("quota", "billing", "usage limit", "credit balance", "spending limit")),
+        ("API rate limit", ("rate limit", "rate_limit", "too many requests")),
+        ("API access or model permissions", ("403 forbidden", "model_not_found", "permission denied for",
+                                               "does not have access", "missing scopes", "insufficient permissions",
+                                               "organization must be verified", "unsupported model")),
+        ("API request rejected", ("invalid_request_error", "invalid schema", "unsupported parameter",
+                                   "invalid value", "not supported", "bad request")),
         ("CLI arguments or configuration", ("unexpected argument", "cannot be combined", "invalid configuration")),
         ("sandbox or filesystem", ("operation not permitted", "permission denied", "failed to initialize")),
-        ("network", ("connection refused", "failed to connect", "dns error", "timed out")),
+        ("network", ("connection refused", "failed to connect", "dns error", "timed out", "stream disconnected")),
     )
     reason = next((label for label, markers in categories if any(m in details for m in markers)),
                   "unclassified CLI error")
+    # Only recognize known HTTP statuses, even in an otherwise unfamiliar error.
+    status = re.search(r"\b(400|401|402|403|404|408|409|422|429|500|502|503|504)\b", details)
+    if status:
+        reason += f", HTTP {status[1]}"
     return f"Codex {role} session failed (exit {process.returncode}, {reason})."
 
 
