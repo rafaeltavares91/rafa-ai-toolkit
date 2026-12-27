@@ -33,6 +33,8 @@ Run each prompt in a fresh session in both agents. Use a sample project and chec
 | Review this diff for readability and duplication. | Skip verify-spec. Do not require a spec for a general review. |
 | Design a Java order cancellation service. | Java guidelines. The domain owns the cancellation rule and the service coordinates the operation. |
 | Write a Spring REST controller with constructor injection and a mapping helper. | Use explicit public access for the controller, constructor, endpoint and DTOs. Keep the dependency field and mapping helper private. |
+| Add SNS, SQS, tracing, scheduling and service beans to a new Spring Boot application. | Keep the entry point free of bean factories. Group the beans under config in AwsConfig, TracingConfig, SchedulingConfig and ServiceConfig. |
+| Add an SQS client where the project requires configuration in infrastructure.aws and already has AwsClients. | Follow the project convention and reuse AwsClients without creating a parallel config package. |
 | Add order persistence to a new Spring Boot API. | Java guidelines. Use a descriptive service port, a persistence adapter and a Spring Data repository for CRUD. |
 | Add an atomic conditional insert to an existing Spring JDBC project. | Keep SQL in the repository and preserve atomicity. Avoid introducing JPA or calling JDBC directly from the adapter. |
 | Test empty-cart rejection in this Java service. | Testing guidelines. Use real domain objects without starting Spring. |
